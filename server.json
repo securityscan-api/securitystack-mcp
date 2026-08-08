@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/registry/main/schema/server.json",
+  "name": "securitystack",
+  "display_name": "SecurityStack",
+  "description": "Security for AI agents — six tools in one MCP config. Audit MCP configs, redact secrets/PII before egress, vet skills, check dependencies, scan networks with an autonomous AI agent, or run all as one correlated audit.",
+  "repository": {
+    "url": "https://github.com/securityscan-api/securitystack-mcp",
+    "source": "github"
+  },
+  "homepage": "https://github.com/securityscan-api/securitystack-mcp",
+  "author": {
+    "name": "securityscan-api"
+  },
+  "license": "Apache-2.0",
+  "categories": ["security", "monitoring", "developer-tools"],
+  "languages": ["python"],
+  "tools": [
+    "audit_mcp_server_config",
+    "scan_secrets",
+    "scan_skill",
+    "check_dependencies",
+    "network_scan",
+    "full_stack_audit"
+  ],
+  "installations": {
+    "pip": {
+      "type": "pip",
+      "command": "pip install git+https://github.com/securityscan-api/securitystack-mcp.git",
+      "runtime": "python"
+    }
+  },
+  "mcp_config_example": {
+    "command": "python",
+    "args": ["-m", "stack.unified_mcp_server"],
+    "env": {
+      "SECURITYSTACK_API_KEY": "ask_live_..."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://glama.ai/schema/mcp-server.json",
+  "name": "SecurityStack",
+  "description": "Security for AI agents — six tools in one MCP config. Audit MCP configs for poisoning, redact secrets/PII before LLM egress, vet untrusted skills, check dependency health, scan networks with an autonomous AI agent, or run all as one correlated audit.",
+  "url": "https://github.com/securityscan-api/securitystack-mcp",
+  "license": "Apache-2.0",
+  "runtime": "python",
+  "install": "pip install git+https://github.com/securityscan-api/securitystack-mcp.git",
+  "start_command": "python -m stack.unified_mcp_server",
+  "transport": "stdio",
+  "tools": [
+    {
+      "name": "audit_mcp_server_config",
+      "description": "Audit an MCP client configuration for security risks (tool poisoning, leaked credentials, supply-chain, toxic capabilities). Offline — no API key needed."
+    },
+    {
+      "name": "scan_secrets",
+      "description": "Detect and redact secrets (API keys, tokens, private keys) + PII (email, phone, SSN, credit card, IBAN) in a payload before it leaves for an LLM. Offline — no API key needed."
+    },
+    {
+      "name": "scan_skill",
+      "description": "Analyze an untrusted AI skill for prompt injection, malware patterns, and OWASP LLM Top 10 issues before installing it."
+    },
+    {
+      "name": "check_dependencies",
+      "description": "Check the health (uptime, SSL validity, blacklist status, trust score) of endpoints your agent depends on."
+    },
+    {
+      "name": "network_scan",
+      "description": "Active security scan of a device/host with an autonomous AI agent that reasons about findings. Requires authorized=true."
+    },
+    {
+      "name": "full_stack_audit",
+      "description": "All of the above correlated into a single prioritized security report."
+    }
+  ]
+}

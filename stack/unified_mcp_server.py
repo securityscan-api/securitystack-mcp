@@ -48,28 +48,39 @@ from stack.pii_detect import scan_text as _scan_text_offline
 
 # Service endpoints — each can be enabled/disabled independently by setting
 # (or not setting) its API key. `auth` defines how the key is sent.
-SERVICES = {
-    "activescanner": {
-        "base": os.environ.get("ACTIVESCANNER_API_BASE", "http://localhost:8002"),
-        "key": os.environ.get("ACTIVESCANNER_API_KEY", ""),
-        "auth": "bearer",
-    },
-    "depscan": {
-        "base": os.environ.get("DEPSCAN_API_BASE", "http://localhost:8001"),
-        "key": os.environ.get("DEPSCAN_API_KEY", ""),
-        "auth": "bearer",
-    },
-    "securityscan": {
-        "base": os.environ.get("SECURITYSCAN_API_BASE", "http://localhost:8003"),
-        "key": os.environ.get("SECURITYSCAN_API_KEY", ""),
-        "auth": "x-api-key",
-    },
-    "secretscan": {
-        "base": os.environ.get("SECRETSCAN_API_BASE", "http://localhost:8004"),
-        "key": os.environ.get("SECRETSCAN_API_KEY", ""),
-        "auth": "bearer",
-    },
-}
+#
+# Bundle mode: if SECURITYSTACK_API_KEY is set, it's used for ALL four services
+# automatically — one key, one config, the whole bundle. Individual *_API_KEY
+# vars override per-service if you need mixed keys (backwards-compatible).
+def _init_services() -> dict:
+    shared_key = os.environ.get("SECURITYSTACK_API_KEY", "")
+    services = {
+        "activescanner": {
+            "base": os.environ.get("ACTIVESCANNER_API_BASE", "http://localhost:8002"),
+            "key": os.environ.get("ACTIVESCANNER_API_KEY", "") or shared_key,
+            "auth": "bearer",
+        },
+        "depscan": {
+            "base": os.environ.get("DEPSCAN_API_BASE", "http://localhost:8001"),
+            "key": os.environ.get("DEPSCAN_API_KEY", "") or shared_key,
+            "auth": "bearer",
+        },
+        "securityscan": {
+            "base": os.environ.get("SECURITYSCAN_API_BASE", "http://localhost:8003"),
+            "key": os.environ.get("SECURITYSCAN_API_KEY", "") or shared_key,
+            "auth": "x-api-key",
+        },
+        "secretscan": {
+            "base": os.environ.get("SECRETSCAN_API_BASE", "http://localhost:8004"),
+            "key": os.environ.get("SECRETSCAN_API_KEY", "") or shared_key,
+            "auth": "bearer",
+        },
+    }
+    if shared_key:
+        print("SecurityStack MCP: bundle key active (SECURITYSTACK_API_KEY used for all services)")
+    return services
+
+SERVICES = _init_services()
 
 mcp = FastMCP("SecurityStack")
 
