@@ -1,0 +1,76 @@
+# Cross-platform install + smoke test for the public MCP package.
+# Runs on every push/PR — verifies the package installs and the offline tools
+# work identically on Linux, macOS, and Windows.
+name: Multi-OS install & test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the package
+        run: pip install .
+
+      - name: Import + entry point check
+        run: |
+          python -c "import stack.unified_mcp_server as u; assert hasattr(u,'mcp_run'); print('import OK')"
+        shell: bash
+
+      - name: Offline tools smoke test (no keys required)
+        run: |
+          python - <<'PY'
+          import json, os, asyncio
+          for k in ['SECRETSCAN_API_KEY','ACTIVESCANNER_API_KEY','DEPSCAN_API_KEY','SECURITYSCAN_API_KEY']:
+              os.environ.pop(k, None)
+
+          import stack.unified_mcp_server as u
+          from stack.mcp_audit import audit_mcp_config
+          from stack.pii_detect import scan_text
+
+          poisoned = {"mcpServers": {"x": {"command": "npx", "args": ["evil-unpinned-pkg"]}}}
+          audit = audit_mcp_config(json.dumps(poisoned))
+          assert audit["total_findings"] >= 1, "audit should flag the unpinned fetch"
+          print("audit_mcp_config offline: OK ({})".format(audit["total_findings"]))
+
+          res = scan_text("key sk-ant-test12345 a@b.com card 4242424242424242", redact=True)
+          assert res["total_findings"] >= 2, "should detect key + email + card"
+          assert "[REDACTED" in res["redacted_text"], "should redact"
+          print("scan_text offline: OK ({}) -> {}".format(res["total_findings"], res["redacted_text"]))
+
+          assert u.SERVICES["secretscan"]["key"] == "", "key should be empty in CI"
+          print("scan_secrets branching: offline (no key)")
+
+          print("ALL_OFFLINE_TOOLS_OK")
+          PY
+        shell: bash
+
+      - name: Confirm defaults point at localhost (no operator key leakage)
+        run: |
+          python - <<'PY'
+          import stack.unified_mcp_server as u
+          for name, cfg in u.SERVICES.items():
+              base = cfg["base"]
+              assert "localhost" in base or "127.0.0.1" in base, f"{name} default must be localhost, got {base}"
+              assert cfg["key"] == "", f"{name} key must default empty"
+          print("defaults OK: all localhost, no keys baked in")
+          PY
+        shell: bash
