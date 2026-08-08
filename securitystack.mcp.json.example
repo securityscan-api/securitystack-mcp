@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "securitystack": {
+      "command": "python",
+      "args": ["-m", "stack.unified_mcp_server"],
+      "env": {
+        "ACTIVESCANNER_API_BASE": "http://localhost:8002",
+        "ACTIVESCANNER_API_KEY": "ask_live_REPLACE_ME",
+
+        "DEPSCAN_API_BASE": "http://localhost:8001",
+        "DEPSCAN_API_KEY": "dsk_live_REPLACE_ME",
+
+        "SECURITYSCAN_API_BASE": "http://localhost:8003",
+        "SECURITYSCAN_API_KEY": "ss_live_REPLACE_ME",
+
+        "SECRETSCAN_API_BASE": "http://localhost:8004",
+        "SECRETSCAN_API_KEY": "ssc_REPLACE_ME"
+      }
+    }
+  }
+}

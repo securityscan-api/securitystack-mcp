@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "securitystack-mcp"
+version = "0.1.0"
+description = "Unified MCP server — give your AI agent the ability to secure its own environment."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.11",
+    "fastmcp>=2.0",
+]
+
+[project.scripts]
+securitystack-mcp = "stack.unified_mcp_server:mcp_run"
+
+[tool.setuptools.packages.find]
+include = ["stack*"]
