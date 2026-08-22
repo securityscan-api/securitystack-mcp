@@ -24,10 +24,10 @@ Returns:
 ## 2. Install the MCP server
 
 ```bash
-pip install git+https://github.com/securityscan-api/securitystack-mcp.git
+pip install securitystack-mcp
 ```
 
-Works on Linux, macOS, Windows. Python 3.11+.
+Works on Linux, macOS, Windows. Python 3.11+. [PyPI page](https://pypi.org/project/securitystack-mcp/).
 
 ## 3. Add it to your agent
 

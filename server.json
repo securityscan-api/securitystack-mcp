@@ -16,7 +16,7 @@
   "languages": ["python"],
   "packages": [
     {
-      "registryType": "pip",
+      "registryType": "pypi",
       "identifier": "securitystack-mcp",
       "version": "0.1.0",
       "transport": {

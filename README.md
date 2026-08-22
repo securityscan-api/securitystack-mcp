@@ -30,14 +30,10 @@ their keys to enable them; each is skipped gracefully if unset).
 ### 1. Install the server
 
 ```bash
-# From source (clone this repo, then install):
-git clone https://github.com/<your-org>/securitystack-mcp.git
-cd securitystack-mcp
-pip install .
+pip install securitystack-mcp
 ```
 
-*(A `pip install securitystack-mcp` from PyPI will be available once published.
-Until then, install from source as above.)*
+That's it — the package is on PyPI.
 
 ### 2. Add it to your agent
 
