@@ -59,7 +59,11 @@ For **Claude Desktop / CLI** (`claude_desktop_config.json` or `~/.claude.json`):
 The two offline tools (`audit_mcp_server_config`, `scan_secrets`) need **no key** and work immediately.
 The four hosted-service tools activate when you set their key; set only what you use.
 
-> Get API keys at **securitystack.io** (Free tier available — no credit card).
+> Get a free API key (no credit card):
+> ```bash
+> curl -X POST https://scan.apisecurityscan.net/v1/register -d '{}'
+> ```
+> See [docs/QUICKSTART.md](docs/QUICKSTART.md) for the 2-minute setup.
 
 ### 3. Verify
 
@@ -86,7 +90,7 @@ before I send it: ..."*
 
 `network_scan` performs active scanning. You **must** set `authorized: true` to certify you own or
 have permission to scan the target. Scanning without authorization may violate the CFAA (US), the
-Computer Misuse Act (UK), and similar laws. See the [Terms of Service](https://securitystack.io/terms).
+Computer Misuse Act (UK), and similar laws. See the [Terms of Service](docs/TERMS.md).
 
 ## License
 
