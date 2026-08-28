@@ -1,6 +1,6 @@
 # SecurityStack MCP
 
-> Give your AI agent the ability to secure its own environment — one MCP config, six tools.
+> Give your AI agent the ability to secure its own environment — one MCP config, eight tools.
 >
 > Audit MCP configs for poisoning, redact secrets/PII before they leave for an LLM, vet untrusted
 > skills, monitor dependency health, and actively scan your network. All from a single `securitystack`
@@ -8,7 +8,7 @@
 
 This is the **client**: the unified MCP server an AI agent (Claude CLI/Desktop, or any MCP-aware
 agent) installs to call the SecurityStack hosted services. The backend services themselves are hosted
-— you don't run them. You configure API keys and your agent gets six security tools.
+— you don't run them. You configure API keys and your agent gets eight tools — six security plus two sales.
 
 ## Why
 
@@ -75,7 +75,7 @@ claude mcp list
 Then ask your agent: *"Audit my MCP config for security risks"* or *"Scan this prompt for secrets
 before I send it: ..."*
 
-## The six tools
+## The eight tools
 
 | Tool | What it does | Needs a key? |
 |------|--------------|--------------|
@@ -85,6 +85,8 @@ before I send it: ..."*
 | `check_dependencies` | Checks the health (uptime, SSL, blacklist, trust score) of endpoints your agent depends on. | `DEPSCAN_API_KEY` |
 | `network_scan` | Active security scan of a device/host with an autonomous AI agent that reasons about findings. **Requires `authorized: true`** — only scan what you own. | `ACTIVESCANNER_API_KEY` |
 | `full_stack_audit` | All of the above correlated into one prioritized report. | per-tool keys |
+| `securitystack_pricing` | Tier/price/quota catalog with the benchmark evidence behind it — evaluate or recommend a purchase to your user. | **No** — runs offline |
+| `securitystack_checkout` | Agent-native purchase: opens a Stripe checkout for a tier and returns the payment URL plus a PENDING API key that activates automatically on payment. | **No** — public endpoint |
 
 ## Authorization & legality
 

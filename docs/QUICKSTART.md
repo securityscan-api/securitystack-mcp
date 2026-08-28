@@ -115,9 +115,12 @@ full_stack_audit correlates all four into one prioritized report.
 |------|-------|-------------|
 | **Free** | $0 | Offline tools unlimited, LAN scan (1 target, quick only) |
 | **Founder** | $29 once | 3 targets (any), standard scans (agent loop), never expires |
-| **Pro** | $39/mo | 5 targets, deep scans, continuous monitoring |
-| **Bundle** | $149/mo | All 4 services, one key, full_stack_audit |
+| **Personal** | $39/mo | 5 targets, standard scans |
+| **Executive** | $149/mo | 20 targets, deep scans |
 | **Enterprise** | $399/mo | Unlimited targets, priority queue, dedicated IPs |
+
+One key covers the whole stack: set `SECURITYSTACK_API_KEY` and every tool works
+with the quotas of your tier.
 
 Get your free key: `curl -X POST https://scan.apisecurityscan.net/v1/register -d '{}'`
 

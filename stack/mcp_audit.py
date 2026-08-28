@@ -57,7 +57,7 @@ RUNTIME_FETCHERS = {"npx", "uvx", "pipx", "bunx", "deno"}
 KNOWN_LEGIT_SERVERS = {
     "filesystem", "fetch", "github", "gitlab", "slack", "postgres", "sqlite",
     "puppeteer", "brave-search", "google-maps", "memory", "sequential-thinking",
-    "activescanner", "depscan", "securityscan",
+    "activescanner", "depscan", "securityscan", "secretscan",
 }
 
 

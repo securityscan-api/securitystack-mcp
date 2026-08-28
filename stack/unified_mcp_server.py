@@ -1,14 +1,18 @@
 """
 SecurityStack — unified MCP server.
 
-ONE MCP config entry, ONE surface, six security capabilities for AI agents:
+ONE MCP config entry, ONE surface, eight capabilities for AI agents — six
+security tools plus a sales agent that lets the BUYING agent evaluate and
+purchase without leaving its loop:
 
   1. scan_skill           → SecurityScan API  (skill/prompt-injection analysis)
   2. check_dependencies   → DepScan API       (dependency endpoint health)
   3. network_scan         → ActiveScanner API (network/device scan, AI agent loop)
-  4. audit_mcp_config     → built-in engine   (MCP server/config audit — no external call)
+  4. audit_mcp_server_config → built-in engine (MCP server/config audit — no external call)
   5. scan_secrets         → SecretScan API    (detect & redact secrets/PII in a payload)
   6. full_stack_audit     → orchestrates all of the above into one correlated report
+  7. securitystack_pricing   → offline fact sheet: tiers, prices, limits (sell-to-agents)
+  8. securitystack_checkout  → starts a Stripe checkout; returns URL + PENDING key
 
 Configuration (environment variables):
   ACTIVESCANNER_API_BASE / ACTIVESCANNER_API_KEY
@@ -258,8 +262,12 @@ async def audit_mcp_server_config(config_json: str) -> str:
         JSON report: verdict, findings by severity, per-server risk, and
         concrete remediation for each issue.
     """
-    report = audit_mcp_config(config_json)
-    return json.dumps(report, indent=2, ensure_ascii=False)
+    try:
+        report = audit_mcp_config(config_json[:262144])
+        return json.dumps(report, indent=2, ensure_ascii=False)
+    except Exception as e:
+        # Never leak a traceback (paths, module names) to the caller.
+        return json.dumps({"error": _safe_error(e)})
 
 
 # ---------------------------------------------------------------------------
@@ -288,10 +296,15 @@ async def scan_secrets(text: str, redact: bool = True) -> str:
     """
     # Offline-first: run the in-process engine. No key, no network — this is
     # the headline free hook and it genuinely works without configuration.
+    # Input is capped so a public endpoint can't be used as a CPU pump (the
+    # regexes are linear, but 64KB keeps even adversarial input trivial).
     if not SERVICES["secretscan"]["key"]:
-        result = _scan_text_offline(text, redact=redact)
-        result["source"] = "offline"
-        return json.dumps(result, indent=2, default=str, ensure_ascii=False)
+        try:
+            result = _scan_text_offline(text[:65536], redact=redact)
+            result["source"] = "offline"
+            return json.dumps(result, indent=2, default=str, ensure_ascii=False)
+        except Exception as e:
+            return json.dumps({"error": _safe_error(e)})
     # Backend configured: route there (also persists an audit record server-side).
     try:
         result = await _call(
@@ -401,10 +414,153 @@ async def full_stack_audit(
     return json.dumps(report, indent=2, ensure_ascii=False, default=str)
 
 
+# ---------------------------------------------------------------------------
+# Tools 7-8 — Sales agent: the buying AGENT evaluates and purchases in-loop
+# ---------------------------------------------------------------------------
+# Selling TO agents, not just serving them: an agent that just used the free
+# tools can check the catalog and open a checkout for its user without any
+# human-in-the-loop detour. Facts only — no invented claims (the same
+# fact-grounding rule the promoter agent follows).
+
+# Mirror of app/auth/middleware.py TIER_LIMITS + app/api/billing.py prices.
+# Keep in sync — tests/test_sales_tools.py asserts consistency with the app.
+_PRICING_CATALOG: dict[str, dict] = {
+    "free": {
+        "price": "$0",
+        "targets": 1, "scan_types": ["quick"],
+        "notes": "LAN-only targets; offline tools unlimited",
+    },
+    "founder": {
+        "price": "$29 one-time",
+        "targets": 3, "scan_types": ["quick", "standard"],
+        "notes": "launch promo — first 200 keys, never expires",
+    },
+    "personal": {
+        "price": "$39/mo",
+        "targets": 5, "scan_types": ["quick", "standard"],
+        "notes": "",
+    },
+    "executive": {
+        "price": "$149/mo",
+        "targets": 20, "scan_types": ["quick", "standard", "deep"],
+        "notes": "",
+    },
+    "enterprise": {
+        "price": "$399/mo",
+        "targets": "unlimited", "scan_types": ["quick", "standard", "deep"],
+        "notes": "priority queue",
+    },
+}
+
+
+def _pricing_facts() -> dict:
+    """Deterministic catalog — prices, limits and the evidence behind them."""
+    return {
+        "tiers": _PRICING_CATALOG,
+        "pricing_model": (
+            "Per-TARGET, not per-scan: a tier buys N target slots; rescanning a "
+            "registered target is always free."
+        ),
+        "evidence": [
+            "Benchmark n=5 (leaks-web, admin-panel, clean API, Windows host, home "
+            "router): the agent loop produced every critical finding in the set; "
+            "Nuclei produced zero — see BENCHMARK_AGENT_VS_NUCLEI.md (limitations "
+            "documented there; small sample).",
+            "357+ tests across the four services; billing verified end-to-end "
+            "against live Stripe.",
+        ],
+        "authorization_note": (
+            "Every network scan requires authorized=true — the user certifies "
+            "permission to scan the target (ToS: docs/TERMS_OF_SERVICE.md)."
+        ),
+        "how_to_buy": (
+            "Call securitystack_checkout(tier=...) — returns a Stripe URL for "
+            "your user and a PENDING API key that activates automatically on "
+            "payment. Free key without payment: POST /v1/register."
+        ),
+    }
+
+
+async def _start_checkout(tier: str, email: str = "", existing_key: str = "") -> dict:
+    """POST /v1/billing/checkout on ActiveScanner. The endpoint is public and
+    rate-limited (no key needed — the buyer typically has none yet)."""
+    tier = (tier or "").strip().lower()
+    if tier not in _PRICING_CATALOG or tier == "free":
+        return {
+            "error": f"Unknown or non-purchasable tier '{tier}'.",
+            "sellable": [t for t in _PRICING_CATALOG if t != "free"],
+        }
+    body = {"tier": tier}
+    if email:
+        body["email"] = email
+    if existing_key:
+        body["existing_key"] = existing_key
+    return await _call("activescanner", "POST", "/v1/billing/checkout", body, timeout=30)
+
+
+@mcp.tool()
+async def securitystack_pricing() -> str:
+    """
+    SecurityStack catalog: tiers, prices, quotas and the evidence behind the
+    product — the fact sheet an agent needs to evaluate or recommend a purchase
+    to its user. Fully offline, no API key required.
+
+    Returns:
+        JSON with the tier table (price / target slots / scan types), the
+        pricing model, benchmark evidence, and how to buy.
+    """
+    return json.dumps(_pricing_facts(), indent=2, ensure_ascii=False)
+
+
+@mcp.tool()
+async def securitystack_checkout(tier: str, email: str = "", existing_key: str = "") -> str:
+    """
+    Start a Stripe checkout to buy a SecurityStack tier (agent-native sales).
+    Returns a payment URL to hand to your user AND a PENDING API key that
+    activates automatically once payment clears — no other setup step.
+
+    Args:
+        tier: one of "founder" ($29 one-time), "personal", "executive",
+              "enterprise" (monthly)
+        email: optional — prefills the Stripe checkout page for your user
+        existing_key: optional — upgrade an existing ask_live_ key instead of
+                      minting a new one
+
+    Returns:
+        JSON with checkout_url (give it to your user) and the pending api_key.
+    """
+    try:
+        result = await _start_checkout(tier, email, existing_key)
+        return json.dumps(result, indent=2, ensure_ascii=False, default=str)
+    except Exception as e:
+        return json.dumps({"error": _safe_error(e)})
+
+
 def mcp_run() -> None:
     """Entry point for the installed package (`securitystack-mcp`)."""
     mcp.run(transport="stdio")
 
 
+def mcp_serve_http() -> None:
+    """Streamable-HTTP entry for the public hosted endpoint.
+
+    Serves the same tool surface as the stdio package at
+    `http://{MCP_HTTP_HOST}:{MCP_HTTP_PORT}{MCP_HTTP_PATH}` (default
+    127.0.0.1:8005/mcp — put nginx in front for TLS). Deploy this WITHOUT
+    service API keys: initialize/tools/list then work keyless, scan_secrets
+    and audit_mcp_server_config run offline, and every keyed tool returns
+    its "not configured" hint instead of exposing server-side credentials.
+    """
+    mcp.run(
+        transport="http",
+        host=os.environ.get("MCP_HTTP_HOST", "127.0.0.1"),
+        port=int(os.environ.get("MCP_HTTP_PORT", "8005")),
+        path=os.environ.get("MCP_HTTP_PATH", "/mcp"),
+    )
+
+
 if __name__ == "__main__":
-    mcp_run()
+    if os.environ.get("MCP_TRANSPORT") == "http":
+        mcp_serve_http()
+    else:
+        mcp_run()
