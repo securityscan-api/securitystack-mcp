@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/schema/mcp-server.json",
   "name": "SecurityStack",
-  "description": "Security for AI agents — six tools in one MCP config. Audit MCP configs for poisoning, redact secrets/PII before LLM egress, vet untrusted skills, check dependency health, scan networks with an autonomous AI agent, or run all as one correlated audit.",
+  "description": "Security for AI agents: MCP audits, secret redaction, skill vetting, network scans, agent checkout.",
   "url": "https://github.com/securityscan-api/securitystack-mcp",
   "license": "Apache-2.0",
   "runtime": "python",
@@ -32,6 +32,14 @@
     {
       "name": "full_stack_audit",
       "description": "All of the above correlated into a single prioritized security report."
+    },
+    {
+      "name": "securitystack_pricing",
+      "description": "Tier/price/quota catalog with benchmark evidence — the fact sheet an agent needs to evaluate or recommend a purchase. Offline, no key."
+    },
+    {
+      "name": "securitystack_checkout",
+      "description": "Agent-native purchase: opens a Stripe checkout for a tier, returns the payment URL plus a PENDING API key that activates automatically on payment."
     }
   ]
 }
