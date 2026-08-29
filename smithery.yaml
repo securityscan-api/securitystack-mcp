@@ -5,16 +5,16 @@ startCommand:
   configSchema:
     type: object
     properties:
-      SECURITYSTACK_API_KEY:
+      SECURITYSCAN_API_KEY:
         type: string
-        description: "Single API key for all four SecurityStack services. Get one free at https://scan.apisecurityscan.net/v1/register"
+        description: "Single API key for all four SecurityScan services. Get one free at https://scan.apisecurityscan.net/v1/register"
     required: []
   command: python
   args:
     - "-m"
     - "stack.unified_mcp_server"
   env:
-    SECURITYSTACK_API_KEY: "{{SECURITYSTACK_API_KEY}}"
+    SECURITYSCAN_API_KEY: "{{SECURITYSCAN_API_KEY}}"
 description: |
   Security for AI agents — six tools in one MCP config:
   audit MCP configs for poisoning, redact secrets/PII before LLM egress,

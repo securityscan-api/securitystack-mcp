@@ -1,4 +1,4 @@
-# SecurityStack MCP
+# SecurityScan MCP
 
 > Give your AI agent the ability to secure its own environment — one MCP config, eight tools.
 >
@@ -7,12 +7,12 @@
 > entry in your agent's MCP config.
 
 This is the **client**: the unified MCP server an AI agent (Claude CLI/Desktop, or any MCP-aware
-agent) installs to call the SecurityStack hosted services. The backend services themselves are hosted
+agent) installs to call the SecurityScan hosted services. The backend services themselves are hosted
 — you don't run them. You configure API keys and your agent gets eight tools — six security plus two sales.
 
 ## Why
 
-An AI agent has four ways to get compromised. SecurityStack covers all four:
+An AI agent has four ways to get compromised. SecurityScan covers all four:
 
 ```
 1. What it INSTALLS   → poisoned skills / MCP configs     → scan_skill + audit_mcp_server_config
@@ -30,7 +30,7 @@ their keys to enable them; each is skipped gracefully if unset).
 ### 1. Install the server
 
 ```bash
-pip install securitystack-mcp
+pip install securityscan-mcp
 ```
 
 That's it — the package is on PyPI.
@@ -42,7 +42,7 @@ For **Claude Desktop / CLI** (`claude_desktop_config.json` or `~/.claude.json`):
 ```json
 {
   "mcpServers": {
-    "securitystack": {
+    "securityscan": {
       "command": "python",
       "args": ["-m", "stack.unified_mcp_server"],
       "env": {

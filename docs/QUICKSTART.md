@@ -1,4 +1,4 @@
-# SecurityStack MCP — Quickstart
+# SecurityScan MCP — Quickstart
 
 > From zero to "my agent just found a security issue" in under 2 minutes.
 
@@ -24,10 +24,10 @@ Returns:
 ## 2. Install the MCP server
 
 ```bash
-pip install securitystack-mcp
+pip install securityscan-mcp
 ```
 
-Works on Linux, macOS, Windows. Python 3.11+. [PyPI page](https://pypi.org/project/securitystack-mcp/).
+Works on Linux, macOS, Windows. Python 3.11+. [PyPI page](https://pypi.org/project/securityscan-mcp/).
 
 ## 3. Add it to your agent
 
@@ -36,11 +36,11 @@ Works on Linux, macOS, Windows. Python 3.11+. [PyPI page](https://pypi.org/proje
 ```json
 {
   "mcpServers": {
-    "securitystack": {
+    "securityscan": {
       "command": "python",
       "args": ["-m", "stack.unified_mcp_server"],
       "env": {
-        "SECURITYSTACK_API_KEY": "ask_live_YOUR_KEY_HERE"
+        "SECURITYSCAN_API_KEY": "ask_live_YOUR_KEY_HERE"
       }
     }
   }
@@ -119,13 +119,13 @@ full_stack_audit correlates all four into one prioritized report.
 | **Executive** | $149/mo | 20 targets, deep scans |
 | **Enterprise** | $399/mo | Unlimited targets, priority queue, dedicated IPs |
 
-One key covers the whole stack: set `SECURITYSTACK_API_KEY` and every tool works
+One key covers the whole stack: set `SECURITYSCAN_API_KEY` and every tool works
 with the quotas of your tier.
 
 Get your free key: `curl -X POST https://scan.apisecurityscan.net/v1/register -d '{}'`
 
 ## Troubleshooting
 
-- **Tool returns "not configured"**: your API key is missing or wrong. Set `SECURITYSTACK_API_KEY` in the MCP config env.
+- **Tool returns "not configured"**: your API key is missing or wrong. Set `SECURITYSCAN_API_KEY` in the MCP config env.
 - **scan_secrets and audit_mcp work but others don't**: those two are offline (no key needed). The rest need a valid key from `/v1/register`.
 - **network_scan says "LAN-only"**: the free tier restricts scanning to private IPs (192.168.x.x). Upgrade for external targets.

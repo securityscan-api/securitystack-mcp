@@ -1,11 +1,11 @@
 {
   "$schema": "https://glama.ai/schema/mcp-server.json",
-  "name": "SecurityStack",
+  "name": "SecurityScan",
   "description": "Security for AI agents: MCP audits, secret redaction, skill vetting, network scans, agent checkout.",
-  "url": "https://github.com/securityscan-api/securitystack-mcp",
+  "url": "https://github.com/securityscan-api/securityscan-mcp",
   "license": "Apache-2.0",
   "runtime": "python",
-  "install": "pip install git+https://github.com/securityscan-api/securitystack-mcp.git",
+  "install": "pip install git+https://github.com/securityscan-api/securityscan-mcp.git",
   "start_command": "python -m stack.unified_mcp_server",
   "transport": "stdio",
   "tools": [

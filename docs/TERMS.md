@@ -1,4 +1,4 @@
-# Terms of Service — SecurityStack
+# Terms of Service — SecurityScan
 > Version 1.1 | Draft — effective upon publication.
 > ⚠️ **This is a template drafted by a non-lawyer and CALIBRATED against the public Terms
 > of five comparable services (see the methodology note at the end). It MUST still be
@@ -11,7 +11,7 @@
 
 ## 1. Acceptance
 
-By using any SecurityStack service (the "Service") — including the unified MCP server,
+By using any SecurityScan service (the "Service") — including the unified MCP server,
 ActiveScanner, SecurityScan, DepScan, SecretScan, or the audit engines — you ("you",
 "the User") agree to these Terms of Service ("Terms"). If you do not agree, do not use
 the Service. If you are using the Service on behalf of an organization, you represent
@@ -122,10 +122,10 @@ For questions about these Terms, abuse reports, or authorization verification:
 
 This document was drafted against the public legal terms of five comparable services,
 reviewed on 2026-07-31. The comparison revealed **two distinct industry models**;
-SecurityStack follows the **hosted active-scanner** model (like HostedScan / Nessus),
+SecurityScan follows the **hosted active-scanner** model (like HostedScan / Nessus),
 not the passive-indexer model (Shodan / Censys).
 
-| Provision | Passive indexers (Shodan, Censys) | Hosted active scanners (HostedScan, Nessus) | SecurityStack (these Terms) |
+| Provision | Passive indexers (Shodan, Censys) | Hosted active scanners (HostedScan, Nessus) | SecurityScan (these Terms) |
 |---|---|---|---|
 | Target-authorization clause | Absent | Present (explicit warranty) | **Present** — aligned to HostedScan's wording |
 | Named-law reference (CFAA) | None ("applicable law" only) | None | Educational note only; binding clause uses "applicable law" |

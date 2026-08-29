@@ -1,18 +1,21 @@
 """
-SecurityStack — unified MCP server.
+SecurityScan — unified MCP server (product: apisecurityscan.net).
+
+CANONICAL NAME: "SecurityScan" — decided by the owner 2026-08-29 (see
+tasks/STATE.md §DECISIONS). Do not rename without asking.
 
 ONE MCP config entry, ONE surface, eight capabilities for AI agents — six
 security tools plus a sales agent that lets the BUYING agent evaluate and
 purchase without leaving its loop:
 
-  1. scan_skill           → SecurityScan API  (skill/prompt-injection analysis)
+  1. scan_skill           → SkillScan service  (skill/prompt-injection analysis)
   2. check_dependencies   → DepScan API       (dependency endpoint health)
   3. network_scan         → ActiveScanner API (network/device scan, AI agent loop)
   4. audit_mcp_server_config → built-in engine (MCP server/config audit — no external call)
   5. scan_secrets         → SecretScan API    (detect & redact secrets/PII in a payload)
   6. full_stack_audit     → orchestrates all of the above into one correlated report
-  7. securitystack_pricing   → offline fact sheet: tiers, prices, limits (sell-to-agents)
-  8. securitystack_checkout  → starts a Stripe checkout; returns URL + PENDING key
+  7. securityscan_pricing   → offline fact sheet: tiers, prices, limits (sell-to-agents)
+  8. securityscan_checkout  → starts a Stripe checkout; returns URL + PENDING key
 
 Configuration (environment variables):
   ACTIVESCANNER_API_BASE / ACTIVESCANNER_API_KEY
@@ -23,7 +26,7 @@ Configuration (environment variables):
 Claude Desktop config:
   {
     "mcpServers": {
-      "securitystack": {
+      "securityscan": {
         "command": "python",
         "args": ["-m", "stack.unified_mcp_server"],
         "env": { "ACTIVESCANNER_API_KEY": "ask_live_..." }
@@ -53,11 +56,20 @@ from stack.pii_detect import scan_text as _scan_text_offline
 # Service endpoints — each can be enabled/disabled independently by setting
 # (or not setting) its API key. `auth` defines how the key is sent.
 #
-# Bundle mode: if SECURITYSTACK_API_KEY is set, it's used for ALL four services
-# automatically — one key, one config, the whole bundle. Individual *_API_KEY
-# vars override per-service if you need mixed keys (backwards-compatible).
+# Bundle mode: if SECURITYSCAN_API_KEY is set, it's used for ALL services
+# automatically — one key, one config, the whole bundle. The legacy name
+# SECURITYSTACK_API_KEY still works as a fallback (pre-rename configs).
+# Individual *_API_KEY vars override per-service for mixed keys.
+#
+# The skill-analysis service (historically "SecurityScan", now labeled SkillScan
+# to free the product name) reads SKILLSCAN_API_KEY; the legacy
+# SECURITYSCAN_API_KEY is honored as its key ONLY when the legacy bundle var
+# SECURITYSTACK_API_KEY is also present (old scheme unambiguous).
 def _init_services() -> dict:
-    shared_key = os.environ.get("SECURITYSTACK_API_KEY", "")
+    shared_key = os.environ.get("SECURITYSCAN_API_KEY", "") or os.environ.get("SECURITYSTACK_API_KEY", "")
+    if not os.environ.get("SECURITYSCAN_API_KEY") and os.environ.get("SECURITYSTACK_API_KEY"):
+        print("SecurityScan MCP: using legacy SECURITYSTACK_API_KEY — rename it to SECURITYSCAN_API_KEY when convenient")
+    legacy_scheme = bool(os.environ.get("SECURITYSTACK_API_KEY"))
     services = {
         "activescanner": {
             "base": os.environ.get("ACTIVESCANNER_API_BASE", "http://localhost:8002"),
@@ -69,9 +81,11 @@ def _init_services() -> dict:
             "key": os.environ.get("DEPSCAN_API_KEY", "") or shared_key,
             "auth": "bearer",
         },
-        "securityscan": {
-            "base": os.environ.get("SECURITYSCAN_API_BASE", "http://localhost:8003"),
-            "key": os.environ.get("SECURITYSCAN_API_KEY", "") or shared_key,
+        "skillscan": {
+            "base": os.environ.get("SKILLSCAN_API_BASE", "") or os.environ.get("SECURITYSCAN_API_BASE", "http://localhost:8003"),
+            "key": (os.environ.get("SKILLSCAN_API_KEY", "")
+                    or (os.environ.get("SECURITYSCAN_API_KEY", "") if legacy_scheme else "")
+                    or shared_key),
             "auth": "x-api-key",
         },
         "secretscan": {
@@ -81,16 +95,17 @@ def _init_services() -> dict:
         },
     }
     if shared_key:
-        print("SecurityStack MCP: bundle key active (SECURITYSTACK_API_KEY used for all services)")
+        print("SecurityScan MCP: bundle key active (one key for all services)")
     return services
 
 SERVICES = _init_services()
 
-mcp = FastMCP("SecurityStack")
+mcp = FastMCP("SecurityScan")
 
 
 def _not_configured(service: str) -> str:
-    env_name = f"{service.upper()}_API_KEY"
+    env_map = {"skillscan": "SKILLSCAN_API_KEY (legacy: SECURITYSCAN_API_KEY)"}
+    env_name = env_map.get(service, f"{service.upper()}_API_KEY")
     return json.dumps({
         "error": f"{service} not configured.",
         "fix": f"Set {env_name} in the MCP server environment.",
@@ -161,10 +176,10 @@ async def scan_skill(skill_url: str) -> str:
     Returns:
         JSON with risk score, detected patterns, and install recommendation.
     """
-    if not SERVICES["securityscan"]["key"]:
-        return _not_configured("securityscan")
+    if not SERVICES["skillscan"]["key"]:
+        return _not_configured("skillscan")
     try:
-        result = await _call("securityscan", "POST", "/scan", {"skill_url": skill_url}, timeout=90)
+        result = await _call("skillscan", "POST", "/scan", {"skill_url": skill_url}, timeout=90)
         return json.dumps(result, indent=2, default=str)
     except Exception as e:
         return json.dumps({"error": _safe_error(e)})
@@ -368,11 +383,11 @@ async def full_stack_audit(
             report["sections"]["dependencies"] = json.loads(_not_configured("depscan"))
 
     if skill_url:
-        if SERVICES["securityscan"]["key"]:
-            skill = await _call_safe("securityscan", "POST", "/scan", {"skill_url": skill_url}, timeout=90)
+        if SERVICES["skillscan"]["key"]:
+            skill = await _call_safe("skillscan", "POST", "/scan", {"skill_url": skill_url}, timeout=90)
             report["sections"]["skill"] = skill
         else:
-            report["sections"]["skill"] = json.loads(_not_configured("securityscan"))
+            report["sections"]["skill"] = json.loads(_not_configured("skillscan"))
 
     if network_target:
         if not network_authorized:
@@ -474,7 +489,7 @@ def _pricing_facts() -> dict:
             "permission to scan the target (ToS: docs/TERMS_OF_SERVICE.md)."
         ),
         "how_to_buy": (
-            "Call securitystack_checkout(tier=...) — returns a Stripe URL for "
+            "Call securityscan_checkout(tier=...) — returns a Stripe URL for "
             "your user and a PENDING API key that activates automatically on "
             "payment. Free key without payment: POST /v1/register."
         ),
@@ -499,9 +514,9 @@ async def _start_checkout(tier: str, email: str = "", existing_key: str = "") ->
 
 
 @mcp.tool()
-async def securitystack_pricing() -> str:
+async def securityscan_pricing() -> str:
     """
-    SecurityStack catalog: tiers, prices, quotas and the evidence behind the
+    SecurityScan catalog: tiers, prices, quotas and the evidence behind the
     product — the fact sheet an agent needs to evaluate or recommend a purchase
     to its user. Fully offline, no API key required.
 
@@ -513,9 +528,9 @@ async def securitystack_pricing() -> str:
 
 
 @mcp.tool()
-async def securitystack_checkout(tier: str, email: str = "", existing_key: str = "") -> str:
+async def securityscan_checkout(tier: str, email: str = "", existing_key: str = "") -> str:
     """
-    Start a Stripe checkout to buy a SecurityStack tier (agent-native sales).
+    Start a Stripe checkout to buy a SecurityScan tier (agent-native sales).
     Returns a payment URL to hand to your user AND a PENDING API key that
     activates automatically once payment clears — no other setup step.
 
@@ -537,7 +552,7 @@ async def securitystack_checkout(tier: str, email: str = "", existing_key: str =
 
 
 def mcp_run() -> None:
-    """Entry point for the installed package (`securitystack-mcp`)."""
+    """Entry point for the installed package (`securityscan-mcp`)."""
     mcp.run(transport="stdio")
 
 

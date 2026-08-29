@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.securityscan-api/securitystack",
+  "name": "io.github.securityscan-api/securityscan",
   "description": "Security for AI agents: MCP audits, secret redaction, skill vetting, network scans, agent checkout.",
   "version": "0.1.0",
   "repository": {
