@@ -47,7 +47,7 @@ Works on Linux, macOS, Windows. Python 3.11+. [PyPI page](https://pypi.org/proje
 }
 ```
 
-That's it. One key, one config, all six tools.
+That's it. One key, one config, all eight tools.
 
 ## 4. Verify
 
@@ -98,7 +98,7 @@ full_stack_audit correlates all four into one prioritized report.
 
 ---
 
-## The six tools at a glance
+## The eight tools at a glance
 
 | Tool | What it does | Needs a key? |
 |------|-------------|--------------|

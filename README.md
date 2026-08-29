@@ -56,7 +56,7 @@ For **Claude Desktop / CLI** (`claude_desktop_config.json` or `~/.claude.json`):
 }
 ```
 
-The two offline tools (`audit_mcp_server_config`, `scan_secrets`) need **no key** and work immediately.
+The three offline tools (`audit_mcp_server_config`, `scan_secrets`, `securitystack_pricing`) need **no key** and work immediately.
 The four hosted-service tools activate when you set their key; set only what you use.
 
 > Get a free API key (no credit card):
