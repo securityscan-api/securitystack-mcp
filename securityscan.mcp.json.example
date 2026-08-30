@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "securitystack": {
+    "securityscan": {
       "command": "python",
       "args": ["-m", "stack.unified_mcp_server"],
       "env": {
