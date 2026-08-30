@@ -1,5 +1,7 @@
 # SecurityScan MCP
 
+<!-- mcp-name: io.github.securityscan-api/securityscan -->
+
 > Give your AI agent the ability to secure its own environment — one MCP config, eight tools.
 >
 > Audit MCP configs for poisoning, redact secrets/PII before they leave for an LLM, vet untrusted

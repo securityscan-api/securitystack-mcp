@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.securityscan-api/securityscan",
   "description": "Security for AI agents: MCP audits, secret redaction, skill vetting, network scans, agent checkout.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/securityscan-api/securitystack-mcp",
     "source": "github"
@@ -12,13 +12,19 @@
     "name": "securityscan-api"
   },
   "license": "Apache-2.0",
-  "categories": ["security", "monitoring", "developer-tools"],
-  "languages": ["python"],
+  "categories": [
+    "security",
+    "monitoring",
+    "developer-tools"
+  ],
+  "languages": [
+    "python"
+  ],
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "securitystack-mcp",
-      "version": "0.1.0",
+      "identifier": "securityscan-mcp",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }
@@ -36,7 +42,10 @@
   ],
   "mcp_config_example": {
     "command": "python",
-    "args": ["-m", "stack.unified_mcp_server"],
+    "args": [
+      "-m",
+      "stack.unified_mcp_server"
+    ],
     "env": {
       "SECURITYSTACK_API_KEY": "ask_live_..."
     }
